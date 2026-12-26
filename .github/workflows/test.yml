@@ -1,0 +1,14 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'   # SketchUp 2024+ ships Ruby 3.2
+      - run: gem install minitest
+      - run: for f in src/ya_profiles.rb src/ya_profiles/*.rb; do ruby -c "$f"; done
+      - run: ruby -Isrc test/test_all.rb
+      - run: ./build.sh
