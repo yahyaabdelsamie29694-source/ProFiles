@@ -2,6 +2,7 @@
 require_relative 'cutlist'
 require_relative 'joints'
 require_relative 'hinges'
+require_relative 'shelves'
 require_relative 'mpr'
 require_relative 'dxf'
 require_relative 'gcode'
@@ -54,8 +55,9 @@ module YahyaA
         skew.each { |b| notes << "#{b[:name]}: not square to the axes - not drilled" }
         jh, jn = Joints.holes(square)
         hh, hn = Hinges.holes(square)
-        holes = jh + hh
-        notes.concat(jn).concat(hn)
+        sh, sn = Shelves.holes(square)
+        holes = jh + hh + sh
+        notes.concat(jn).concat(hn).concat(sn)
 
         rows = CutList.rows(boards)
         files["#{title} - cut list.csv"] = CutList.to_csv(rows)
@@ -68,7 +70,8 @@ module YahyaA
                         band.map { |m, v| [m, (v * 100).round / 100.0, 'net - add your trim allowance'] }],
           ['Hardware', [['Item', 'Qty']] +
                        [['Rastex 15 cam', count.('cam')], ['Bolt (Rastex)', count.('bolt')], ['Nylon socket', count.('socket')],
-                        ['Concealed hinge', count.('hinge cup')], ['Mounting plate', count.('hinge plate') / 2]]
+                        ['Concealed hinge', count.('hinge cup')], ['Mounting plate', count.('hinge plate') / 2],
+                        ['Shelf support', count.('shelf support')]]
                          .reject { |_, q| q.zero? }]
         ])
 
@@ -117,6 +120,7 @@ module YahyaA
           'Rastex 15 (18 mm): cam 15 x 15 at 34 from the end, bolt 8 x 34 mid-thickness, socket 8 x 14.5, rows 69, max 500 apart.',
           'Hinges (doors marked left / right, overlay only): cup 35 x 13 at 21.5 from the edge, 100 from the ends, max 700 apart;',
           '  plate 2 x 5 x 13, 37 from the side front edge, 32 apart. Check against your hinge catalogue.',
+          'Loose shelves (marked): 15 x 14 in the underside, 7 from each end, rows 69 (36 under 174 deep); pins 5 x 12 in the sides at mid-thickness.',
           'MPR: woodWOP picks the tools. DXF: drilling on layers (see README). G-code: Z0 = top of the board, set your tools, dry run first.',
           ''
         ] + (notes.empty? ? ['Nothing left out.'] : notes)).join("\r\n") + "\r\n"

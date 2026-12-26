@@ -106,3 +106,40 @@ class TestPackage < Minitest::Test
     assert_includes l, 'Door_716x596x18'
   end
 end
+
+class TestShelves < Minitest::Test
+  def cab2(shelf_y: 20, gap: 0)
+    [bx('SideL', [0, 0, 0], [18, 560, 720]), bx('SideR', [582, 0, 0], [600, 560, 720]),
+     bx('Bottom', [18, 0, 0], [582, 560, 18]), bx('Top', [18, 0, 702], [582, 560, 720]),
+     bx('Shelf', [18 + gap, shelf_y, 351], [582 - gap, 560, 369], shelf: 'loose')]
+  end
+
+  def test_loose_shelf
+    hs, notes = P::Shelves.holes(cab2)
+    assert_empty notes
+    sup = hs.select { |h| h[:what] == 'shelf support' }
+    assert_equal [[25.0, 89.0, 351.0], [25.0, 491.0, 351.0], [575.0, 89.0, 351.0], [575.0, 491.0, 351.0]],
+                 sup.map { |h| h[:point] }.sort
+    assert(sup.all? { |h| h[:axis] == 2 && h[:dir] == 1 && h[:dia] == 15 && h[:depth] == 14 })
+    pins = hs.select { |h| h[:what] == 'shelf pin' }
+    assert_equal 4, pins.size
+    assert(pins.all? { |h| h[:point][2] == 360 && h[:dia] == 5 && h[:depth] == 12 })
+    assert(pins.select { |h| h[:board] == 'SideL' }.all? { |h| h[:point][0] == 18 && h[:dir] == -1 })
+    # no Rastex on a loose shelf
+    jh, = P::Joints.holes(cab2)
+    assert(jh.none? { |h| h[:board] == 'Shelf' })
+  end
+
+  def test_gap_and_small
+    hs, notes = P::Shelves.holes(cab2(shelf_y: 400, gap: 1))
+    assert_empty notes
+    assert_equal [436.0, 524.0], hs.select { |h| h[:what] == 'shelf support' }.map { |h| h[:point][1] }.uniq.sort # 160 deep -> row 36
+    assert(hs.select { |h| h[:what] == 'shelf pin' && h[:board] == 'SideL' }.all? { |h| h[:point][0] == 18 })
+  end
+
+  def test_package_counts
+    r = P::Package.build(cab2, title: 'C')
+    assert_includes r[:files]['MPR/Shelf_564x540x18.mpr'], %(DU="15"\r\nTI="14")
+    assert_equal 4, r[:files]['MPR/Shelf_564x540x18.mpr'].scan('BohrVert').size
+  end
+end

@@ -69,6 +69,7 @@ module YahyaA
                      material: material_name(e, mat),
                      edges: e.get_attribute(DICT, 'edges', ''),
                      hinge: e.get_attribute(DICT, 'hinge', ''),
+                     shelf: e.get_attribute(DICT, 'shelf', ''),
                      min: mn, max: mx, square: square }
           else
             boards(definition_of(e).entities, t, e.material || mat, out)

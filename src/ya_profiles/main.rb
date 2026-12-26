@@ -108,6 +108,8 @@ module YahyaA
       menu.add_item('Door: hinges on the left') { tag('hinge', 'left', 'Hinges left') }
       menu.add_item('Door: hinges on the right') { tag('hinge', 'right', 'Hinges right') }
       menu.add_item('Door: no hinges') { tag('hinge', '', 'No hinges') }
+      menu.add_item('Shelf: loose (on pins)') { tag('shelf', 'loose', 'Loose shelf') }
+      menu.add_item('Shelf: fixed (Rastex)') { tag('shelf', '', 'Fixed shelf') }
       menu.add_separator if menu.respond_to?(:add_separator)
       menu.add_item('G-code settings...') { edit_gcode_settings }
       UI.add_context_menu_handler do |ctx|
@@ -117,6 +119,8 @@ module YahyaA
           sub.add_item('Door: hinges left') { tag('hinge', 'left', 'Hinges left') }
           sub.add_item('Door: hinges right') { tag('hinge', 'right', 'Hinges right') }
           sub.add_item('Door: no hinges') { tag('hinge', '', 'No hinges') }
+          sub.add_item('Shelf: loose (on pins)') { tag('shelf', 'loose', 'Loose shelf') }
+          sub.add_item('Shelf: fixed (Rastex)') { tag('shelf', '', 'Fixed shelf') }
         end
       end
       file_loaded(__FILE__)

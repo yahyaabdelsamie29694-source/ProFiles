@@ -61,6 +61,7 @@ module YahyaA
         out = []
         boards.combination(2).each do |p, q|
           [[p, q], [q, p]].each do |a, h|
+            next if a[:shelf].to_s == 'loose' # loose shelves stand on pins (shelves.rb)
             k = t_axis(h)
             t = t_axis(a)
             next if t == k

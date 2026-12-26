@@ -4,7 +4,7 @@
 
 > ⚠️ **Beta.** Always verify the first piece on your machine before production.
 
-## What it does (v0.3.0)
+## What it does (v0.4.0)
 
 **Extensions → ProFiles → Export production files…** → pick a folder, you get:
 
@@ -25,8 +25,8 @@
 | Concealed hinges (doors marked left / right, overlay doors) | ✅ |
 | woodWOP MPR · DXF · G-code · labels | ✅ |
 | Minifix 15 | ⏳ waiting for a confirmed depth for 18 mm |
-| Shelf pins, drawer runners | ⏳ waiting for the rule / the runner catalogue |
-| SCM Maestro (.pgmx), Biesse (.bpp / .cix) | ⏳ needs a real program file from each machine |
+| Loose shelves on pins (shelves marked loose) | ✅ v0.4.0 |
+| Drawer runners | ⏳ waiting for the runner catalogue |
 | Other thicknesses (16, 19, 25 …) | ⏳ |
 
 ### Rastex 15 — 18 mm boards
@@ -55,6 +55,17 @@ Select a door → right-click **ProFiles → Door: hinges left / right** (as you
 | Mounting plate | inside face of the side, 37 from its front edge, 2 holes 32 apart around the cup's height | Ø5 × 13 |
 
 Source: the author's factory practice (Blum-style 110°). Check the cup distance against your own hinge and overlay.
+
+### Loose shelves
+
+Select a shelf → right-click **ProFiles → Shelf: loose (on pins)**. It gets no Rastex; it may stand up to 3 mm off the sides.
+
+| Hole | Where | Size |
+|---|---|---|
+| Support | shelf underside (ASSUMED), centre 7 from each end, rows 69 from its front and rear (36 when under 174 deep) | Ø15 × 14 |
+| Pin | inside face of each side, at the shelf's mid-thickness, same rows | Ø5 × 12 |
+
+Source: the author's factory practice.
 
 ### DXF layers
 
