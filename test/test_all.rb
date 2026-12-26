@@ -6,15 +6,23 @@ module Geom
     def initialize(x, y, z) = @a = [x, y, z]
     def transform(t) = Vector3d.new(*@a.each_with_index.map { |v, i| v * t.s[i] })
     def length = Math.sqrt(@a.sum { |v| v * v })
+    def to_a = @a
   end
-  class Transformation   # scale-only mock
-    attr_reader :s
-    def initialize(s = [1, 1, 1]) = @s = s
-    def *(o) = Transformation.new(@s.zip(o.s).map { |x, y| x * y })
+  class Point3d
+    def initialize(*a) = @a = a
+    def transform(t) = Point3d.new(*@a.each_with_index.map { |v, i| v * t.s[i] + t.o[i] })
+    def to_a = @a
+  end
+  class Transformation   # scale + move mock (no rotation)
+    attr_reader :s, :o
+    def initialize(s = [1, 1, 1], o = [0, 0, 0]) = (@s, @o = s, o)
+    def *(b) = Transformation.new(@s.zip(b.s).map { |x, y| x * y }, (0..2).map { |i| @s[i] * b.o[i] + @o[i] })
   end
 end
 module Sketchup
-  Bounds = Struct.new(:width, :height, :depth)
+  Bounds = Struct.new(:width, :height, :depth) do
+    def corner(i) = Geom::Point3d.new(i & 1 == 0 ? 0 : width, i & 2 == 0 ? 0 : height, i & 4 == 0 ? 0 : depth)
+  end
   Mat = Struct.new(:display_name)
   class Face; attr_accessor :material; end
   class Definition
@@ -77,6 +85,13 @@ class TestProFiles < Minitest::Test
   def test_component_name_falls_back_to_definition
     r = CL.rows(CO.boards([board(300, 200, 16, name: 'Door', cls: Sketchup::ComponentInstance).tap { |c| c.name = '' }]))
     assert_equal 'Door', r.first[:part]
+  end
+
+  def test_world_box
+    b = CO.boards([board(720, 560, 18)]).first
+    assert_equal [0, 0, 0], b[:min].map(&:round)
+    assert_equal [720, 560, 18], b[:max].map(&:round)
+    assert b[:square]
   end
 
   def test_edges_clean

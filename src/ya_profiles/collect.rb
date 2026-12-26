@@ -44,15 +44,31 @@ module YahyaA
         n
       end
 
+      # World box in mm, and whether the board stands square to the axes
+      # (only square boards are drilled).
+      def world_box(e, tr)
+        bb = definition_of(e).bounds
+        pts = (0..7).map { |i| bb.corner(i).transform(tr) }
+        mn = Array.new(3) { |k| pts.map { |p| p.to_a[k].to_f }.min * 25.4 }
+        mx = Array.new(3) { |k| pts.map { |p| p.to_a[k].to_f }.max * 25.4 }
+        square = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].all? do |v|
+          w = Geom::Vector3d.new(*v).transform(tr).to_a.map(&:to_f)
+          w.count { |c| c.abs > 1e-6 } == 1
+        end
+        [mn, mx, square]
+      end
+
       def boards(entities, tr = Geom::Transformation.new, mat = nil, out = [])
         entities.each do |e|
           next unless container?(e)
           next if e.respond_to?(:hidden?) && e.hidden?
           t = tr * e.transformation
           if leaf?(e)
-            out << { name: part_name(e), dims_mm: dims_mm(e, t),
+            mn, mx, square = world_box(e, t)
+            out << { id: out.size, name: part_name(e), dims_mm: dims_mm(e, t),
                      material: material_name(e, mat),
-                     edges: e.get_attribute(DICT, 'edges', '') }
+                     edges: e.get_attribute(DICT, 'edges', ''),
+                     min: mn, max: mx, square: square }
           else
             boards(definition_of(e).entities, t, e.material || mat, out)
           end

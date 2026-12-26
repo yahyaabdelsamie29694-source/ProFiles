@@ -6,4 +6,5 @@
 - Connectors: Rastex 15 and Minifix 15 only — no Italian J10.
 - Extension Warehouse rules: everything inside `module YahyaA::ProFiles`, no globals, model changes in one `start_operation` / `commit_operation`, never crash or slow SketchUp. Ruby must run on SketchUp 2021 (Ruby 2.7) and 2024+ (Ruby 3.2).
 - Keep `cutlist.rb` (and future drilling / MPR / G-code writers) pure Ruby with tests in `test/`; SketchUp calls only in `collect.rb` / `main.rb`.
-- Before running: `ruby -Isrc test/test_all.rb`; package: `./build.sh`. Nothing here can be run inside SketchUp (no Linux build) — say so; Yahya / testers try it in SketchUp.
+- Rastex 15 / 18 mm (Dec 26, Yaya): cam Ø15 at 34 = Hettich drawing 13957; depth 15 = factory (Yaya chose it over Hettich's 13.4); bolt Ø8 × 34, socket Ø8 × 14.5, rows 69, ≤ 500 = factory. Socket placed on the bolt's real line (no 69 / 70 offset). Minifix: no confirmed depth for 18 yet.
+- Before running: `for f in test/test_*.rb; do ruby -Isrc "$f"; done`; package: `./build.sh`. Nothing here can be run inside SketchUp (no Linux build) — say so; Yahya / testers try it in SketchUp.

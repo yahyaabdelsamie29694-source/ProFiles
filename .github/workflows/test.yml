@@ -10,5 +10,5 @@ jobs:
           ruby-version: '3.2'   # SketchUp 2024+ ships Ruby 3.2
       - run: gem install minitest
       - run: for f in src/ya_profiles.rb src/ya_profiles/*.rb; do ruby -c "$f"; done
-      - run: ruby -Isrc test/test_all.rb
+      - run: for f in test/test_*.rb; do ruby -Isrc "$f" || exit 1; done
       - run: ./build.sh
