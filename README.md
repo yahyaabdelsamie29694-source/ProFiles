@@ -4,7 +4,7 @@
 
 > ⚠️ **Beta.** Always verify the first piece on your machine before production.
 
-## What it does (v0.4.0)
+## What it does (v0.5.0)
 
 **Extensions → ProFiles → Export production files…** → pick a folder, you get:
 
@@ -26,7 +26,7 @@
 | woodWOP MPR · DXF · G-code · labels | ✅ |
 | Minifix 15 | ⏳ waiting for a confirmed depth for 18 mm |
 | Loose shelves on pins (shelves marked loose) | ✅ v0.4.0 |
-| Drawer runners | ⏳ waiting for the runner catalogue |
+| Drawer runners — one runner type (box sides marked) | ✅ v0.5.0 |
 | Other thicknesses (16, 19, 25 …) | ⏳ |
 
 ### Rastex 15 — 18 mm boards
@@ -66,6 +66,16 @@ Select a shelf → right-click **ProFiles → Shelf: loose (on pins)**. It gets 
 | Pin | inside face of each side, at the shelf's mid-thickness, same rows | Ø5 × 12 |
 
 Source: the author's factory practice.
+
+### Drawer runners
+
+Select a drawer box side → right-click **ProFiles → Drawer: box side (runner holes)**. The carcase side next to it (up to 30 mm away) gets the holes.
+
+| Hole | Where | Size |
+|---|---|---|
+| Runner | inside face of the carcase side, 37 and 261 from its front edge, 22 above the bottom of the box side | Ø5 × 13 |
+
+Source: the author's factory practice — **one runner type**. Longer runners and undermount runners need their own holes: check your runner. Front = the end of the carcase side the drawer box is nearer to.
 
 ### DXF layers
 

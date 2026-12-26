@@ -70,6 +70,7 @@ module YahyaA
                      edges: e.get_attribute(DICT, 'edges', ''),
                      hinge: e.get_attribute(DICT, 'hinge', ''),
                      shelf: e.get_attribute(DICT, 'shelf', ''),
+                     drawer: e.get_attribute(DICT, 'drawer', ''),
                      min: mn, max: mx, square: square }
           else
             boards(definition_of(e).entities, t, e.material || mat, out)

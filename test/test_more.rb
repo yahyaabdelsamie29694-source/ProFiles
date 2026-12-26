@@ -143,3 +143,39 @@ class TestShelves < Minitest::Test
     assert_equal 4, r[:files]['MPR/Shelf_564x540x18.mpr'].scan('BohrVert').size
   end
 end
+
+class TestDrawers < Minitest::Test
+  # carcase 600 x 560 x 720 (front y = 0); drawer box 16 mm sides 12.5 off the carcase sides,
+  # from y 3 to 503, bottom of the box sides at z = 100
+  def cab3
+    [bx('SideL', [0, 0, 0], [18, 560, 720]), bx('SideR', [582, 0, 0], [600, 560, 720]),
+     bx('Bottom', [18, 0, 0], [582, 560, 18]), bx('Top', [18, 0, 702], [582, 560, 720]),
+     bx('BoxL', [30.5, 3, 100], [46.5, 503, 250], drawer: 'side'),
+     bx('BoxR', [553.5, 3, 100], [569.5, 503, 250], drawer: 'side')]
+  end
+
+  def test_runner_holes
+    hs, notes = P::Drawers.holes(cab3)
+    assert_empty notes
+    l = hs.select { |h| h[:board] == 'SideL' }
+    assert_equal [[18.0, 37.0, 122.0], [18.0, 261.0, 122.0]], l.map { |h| h[:point] }
+    assert(l.all? { |h| h[:axis] == 0 && h[:dir] == -1 && h[:dia] == 5 && h[:depth] == 13 })
+    r = hs.select { |h| h[:board] == 'SideR' }
+    assert(r.all? { |h| h[:point][0] == 582 && h[:dir] == 1 })
+  end
+
+  def test_front_at_the_other_end
+    c = cab3.map { |b| b[:drawer] == 'side' ? b.merge(min: [b[:min][0], 57, 100], max: [b[:max][0], 557, 250]) : b }
+    hs, = P::Drawers.holes(c)
+    assert_equal [523.0, 299.0], hs.select { |h| h[:board] == 'SideL' }.map { |h| h[:point][1] } # front taken at y = 560
+  end
+
+  def test_no_side_and_package
+    _, notes = P::Drawers.holes([bx('Box', [0, 0, 0], [16, 500, 150], drawer: 'side')])
+    assert_match(/no carcase side within 30 mm/, notes.first)
+    r = P::Package.build(cab3, title: 'D')
+    assert_includes r[:files]['NOTES.txt'], 'Drawer runners'
+    x = r[:files]['D - cut list.xlsx']
+    assert_includes x, 'Drawer runner (pair)</t></is></c><c r="B5"><v>1</v>'
+  end
+end

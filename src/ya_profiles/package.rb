@@ -3,6 +3,7 @@ require_relative 'cutlist'
 require_relative 'joints'
 require_relative 'hinges'
 require_relative 'shelves'
+require_relative 'drawers'
 require_relative 'mpr'
 require_relative 'dxf'
 require_relative 'gcode'
@@ -56,8 +57,9 @@ module YahyaA
         jh, jn = Joints.holes(square)
         hh, hn = Hinges.holes(square)
         sh, sn = Shelves.holes(square)
-        holes = jh + hh + sh
-        notes.concat(jn).concat(hn).concat(sn)
+        dh, dn = Drawers.holes(square)
+        holes = jh + hh + sh + dh
+        notes.concat(jn).concat(hn).concat(sn).concat(dn)
 
         rows = CutList.rows(boards)
         files["#{title} - cut list.csv"] = CutList.to_csv(rows)
@@ -71,7 +73,7 @@ module YahyaA
           ['Hardware', [['Item', 'Qty']] +
                        [['Rastex 15 cam', count.('cam')], ['Bolt (Rastex)', count.('bolt')], ['Nylon socket', count.('socket')],
                         ['Concealed hinge', count.('hinge cup')], ['Mounting plate', count.('hinge plate') / 2],
-                        ['Shelf support', count.('shelf support')]]
+                        ['Shelf support', count.('shelf support')], ['Drawer runner (pair)', count.('runner') / (2 * Drawers::RULE[:from_front].size)]]
                          .reject { |_, q| q.zero? }]
         ])
 
@@ -121,6 +123,8 @@ module YahyaA
           'Hinges (doors marked left / right, overlay only): cup 35 x 13 at 21.5 from the edge, 100 from the ends, max 700 apart;',
           '  plate 2 x 5 x 13, 37 from the side front edge, 32 apart. Check against your hinge catalogue.',
           'Loose shelves (marked): 15 x 14 in the underside, 7 from each end, rows 69 (36 under 174 deep); pins 5 x 12 in the sides at mid-thickness.',
+          'Drawer runners (box sides marked): 5 x 13 in the carcase side at 37 and 261 from its front, 22 above the box side bottom - ONE runner type, check yours.',
+          '  Front = the end of the carcase side the drawer box is nearer to.',
           'MPR: woodWOP picks the tools. DXF: drilling on layers (see README). G-code: Z0 = top of the board, set your tools, dry run first.',
           ''
         ] + (notes.empty? ? ['Nothing left out.'] : notes)).join("\r\n") + "\r\n"
