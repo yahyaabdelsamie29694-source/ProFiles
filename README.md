@@ -4,7 +4,7 @@
 
 > ⚠️ **Beta.** Always verify the first piece on your machine before production.
 
-## What it does (v0.6.0)
+## What it does (v0.7.0)
 
 **Extensions → ProFiles → Export production files…** → pick a folder, you get:
 
@@ -25,9 +25,10 @@
 | Concealed hinges (doors marked left / right, overlay doors) | ✅ |
 | woodWOP MPR · DXF · G-code · labels | ✅ |
 | Minifix 15, 18 and 19 mm boards (choose it in the menu) | ✅ v0.6.0 |
+| Other thicknesses: Rastex 16 / 22, Minifix 15 / 16 / 23–30 | ✅ v0.7.0 |
 | Loose shelves on pins (shelves marked loose) | ✅ v0.4.0 |
 | Drawer runners — one runner type (box sides marked) | ✅ v0.5.0 |
-| Other thicknesses (16, 19, 25 …) | ⏳ |
+| Sockets in boards under 17.5 mm | ⏳ waiting for the depth |
 
 ### Rastex 15 — 18 mm boards
 
@@ -44,6 +45,23 @@ Found automatically wherever the end or edge of one board sits on the face of an
 - Sources: cam Ø15 and 34 from the end — Hettich drilling drawing 13957; depth 15 (Hettich: 13.4), bolt, socket and rows — the author's factory practice.
 - One program per board (`<name>_<L>x<W>x<T>.mpr`), `_B` only if both faces are drilled; the board is turned so its cams are on face A. Identical boards share one program. X = length, Y = width, never a mirror image. `ZA` = height above face B.
 - No tool list is written: woodWOP picks the drills.
+
+### Thicknesses
+
+The joining board's thickness picks the housing; the bolt is A from the cam face. The socket board must be 17.5 mm or more (socket Ø8 × 14.5).
+
+| Board | Rastex 15 | Minifix 15 |
+|---|---|---|
+| 15 | – | 12.0, A 7.5 |
+| 16 | 12.7, A 8 (Hettich 73456) | 12.5, A 8 |
+| 18 | 15, A 9 (factory) | 13.5, A 9 |
+| 19 | 15, A 9.5 (factory) | 14.0, A 9.5 |
+| 22 | 15.7, A 11 (Hettich 73458) | – |
+| 23–25.9 | – | 16.5, A 11.5 |
+| 26–28.9 | – | 18.0, A 13 |
+| 29–30 | – | 19.5, A 14.5 |
+
+Minifix values: Häfele UK catalogue ("for wood thickness from"). Rastex: Hettich drilling drawings 71948 / 71952, 18–19 = the author's factory depth.
 
 ### Minifix 15 — 18 / 19 mm boards
 

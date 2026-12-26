@@ -61,7 +61,7 @@ class TestDrilling < Minitest::Test
     assert_empty of('Back', 'cam')
     assert_empty @notes # the 8 mm back is face-to-edge on the boards' rear: no joint found
     _, notes = J.holes([box('A', [0, 0, 0], [16, 400, 700]), box('B', [16, 0, 0], [500, 400, 16])])
-    assert_equal "B -> A: 16 / 16 mm - no Rastex 15 - 18 mm rule for this thickness, not drilled", notes.first
+    assert_equal "B -> A: A is 16 mm - socket depth for boards under 17.5 mm not set, not drilled", notes.first
   end
 
   def test_bottom_program
@@ -127,12 +127,29 @@ class TestMinifix < Minitest::Test
     assert(h19.select { |h| h[:what] == 'cam' }.all? { |h| h[:depth] == 14.0 })
     assert(h19.select { |h| h[:what] == 'bolt' }.all? { |h| h[:point][2] == 9.5 }) # dim. A = 9.5
     _, n16 = J.holes([box('S', [0, 0, 0], [16, 500, 700]), box('B', [16, 0, 0], [516, 500, 16])], J::MINIFIX_15)
-    assert_match(/no Minifix 15 rule for this thickness/, n16.first)
+    assert_match(/socket depth for boards under 17.5 mm not set/, n16.first)
   end
 
   def test_rastex_unchanged
     assert_equal 15.0, J.cam_depth(J::RASTEX_18, 18.0)
     assert_equal 15.0, J.cam_depth(J::RASTEX_18, 19.0)
-    assert_nil J.cam_depth(J::RASTEX_18, 16.0)
+    assert_equal 12.7, J.cam_depth(J::RASTEX_18, 16.0) # Hettich 71948
+    assert_equal 15.7, J.cam_depth(J::RASTEX_18, 22.0) # Hettich 71952
+    assert_nil J.cam_depth(J::RASTEX_18, 25.0)
+  end
+
+  def test_other_thicknesses
+    # 16 mm shelf into 18 mm sides: Rastex housing 12.7 deep, bolt 8 from the cam face
+    hs, notes = J.holes([box('S', [0, 0, 0], [18, 500, 700]), box('B', [18, 0, 300], [518, 500, 316])])
+    assert_empty notes
+    assert(hs.select { |h| h[:what] == 'cam' }.all? { |h| h[:depth] == 12.7 && h[:point][2] == 316 })
+    assert(hs.select { |h| h[:what] == 'bolt' }.all? { |h| h[:point][2] == 308 })
+    # 25 mm board, Minifix "from 23": 16.5 deep, A 11.5 from the cam face (not the middle)
+    h25, n25 = J.holes([box('S', [0, 0, 0], [25, 500, 700]), box('B', [25, 0, 0], [525, 500, 25])], J::MINIFIX_15)
+    assert_empty n25
+    assert(h25.select { |h| h[:what] == 'cam' }.all? { |h| h[:depth] == 16.5 && h[:point][2] == 25 })
+    assert(h25.select { |h| h[:what] == 'bolt' }.all? { |h| h[:point][2] == 13.5 })
+    _, nr = J.holes([box('S', [0, 0, 0], [25, 500, 700]), box('B', [25, 0, 0], [525, 500, 25])])
+    assert_match(/25 mm board - no Rastex 15 housing/, nr.first)
   end
 end

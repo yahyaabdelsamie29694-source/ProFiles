@@ -120,7 +120,8 @@ module YahyaA
         files['NOTES.txt'] = ([
           "ProFiles #{defined?(VERSION) ? VERSION : ''} - #{title}",
           'VERIFY THE FIRST PIECE ON YOUR MACHINE.',
-          connector == 'Minifix 15' ? 'Minifix 15 (18 / 19 mm): housing 15 x 13.5 / 14.0 at 34 from the end (Hafele), bolt 8 x 34 mid-thickness, socket 8 x 14.5, rows 69, max 500 apart.' : 'Rastex 15 (18 mm): cam 15 x 15 at 34 from the end, bolt 8 x 34 mid-thickness, socket 8 x 14.5, rows 69, max 500 apart.',
+          connector == 'Minifix 15' ? 'Minifix 15: housing 15 at 34 from the end, depth / A by thickness (Hafele: 15 12.0, 16 12.5, 18 13.5, 19 14.0, 23+ 16.5, 26+ 18.0, 29+ 19.5);' : 'Rastex 15: housing 15 at 34 from the end, depth / A by thickness (16 12.7 A 8 Hettich, 18-19 15 A half factory, 22 15.7 A 11 Hettich);',
+          '  bolt 8 x 34 at A from the cam face, socket 8 x 14.5 (sockets only in boards from 17.5 mm), rows 69, max 500 apart.',
           'Hinges (doors marked left / right, overlay only): cup 35 x 13 at 21.5 from the edge, 100 from the ends, max 700 apart;',
           '  plate 2 x 5 x 13, 37 from the side front edge, 32 apart. Check against your hinge catalogue.',
           'Loose shelves (marked): 15 x 14 in the underside, 7 from each end, rows 69 (36 under 174 deep); pins 5 x 12 in the sides at mid-thickness.',

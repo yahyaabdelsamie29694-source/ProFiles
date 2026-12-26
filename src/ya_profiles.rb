@@ -6,7 +6,7 @@ require 'extensions.rb'
 module YahyaA
   module ProFiles
     PLUGIN_ID = 'ya_profiles'.freeze
-    VERSION   = '0.6.0'.freeze
+    VERSION   = '0.7.0'.freeze
 
     unless file_loaded?(__FILE__)
       ex = SketchupExtension.new('ProFiles', File.join(PLUGIN_ID, 'main'))
