@@ -3,20 +3,20 @@
 **Name:** ProFiles
 
 **Summary (one line):**
-Cut list and Rastex 15 drilling (woodWOP MPR) straight from your cabinet model.
+Cut list, edge band, hardware and CNC drilling (woodWOP MPR, DXF, G-code) straight from your cabinet model.
 
 **Description:**
 ProFiles turns a SketchUp cabinet into production files for the panel saw and the CNC.
 
-Model every board as a Group or Component, then:
+Model every board as a Group or Component, then **Extensions → ProFiles → Export production files…**:
 
-- **Export cut list (CSV)** – part, L × W × T, quantity, material and edge band, identical boards counted together. Millimetres, rounded to 0.1 mm.
-- **Export drilling – Rastex 15 (MPR)** – finds every butt joint between 18 mm boards and writes one woodWOP program per board: cam Ø15 × 15 at 34 mm from the end, bolt Ø8 × 34 at mid-thickness, socket Ø8 × 14.5, rows 69 mm from the edges, at most 500 mm apart. A NOTES.txt lists every joint that was not drilled.
-- **Edge band** – right-click a board and type the banded sides (L1 L2 W1 W2).
+- **Cut list (Excel + CSV)** – part, L × W × T, quantity, material, edge band; net edge band per material; hardware count.
+- **Drilling** – Rastex 15 or Minifix 15 on every butt joint (boards 15–30 mm), concealed hinges on marked doors, pins under marked loose shelves, drawer runner holes for marked drawer boxes.
+- **CNC files** – one woodWOP (HOMAG) MPR per board, the same drilling as DXF for any CAM, G-code for a 3-axis router.
+- **Labels** – one printable label per board.
+- **NOTES.txt** – everything that was not drilled, and why.
 
-Beta: always verify the first piece on your machine. Rastex is a trademark of Hettich; ProFiles is not affiliated with Hettich.
-
-Coming next: Minifix 15, G-code.
+Beta: always verify the first piece on your machine. Rastex is a trademark of Hettich, Minifix of Häfele; ProFiles is not affiliated with either.
 
 **Category:** Woodworking / Fabrication
 **Price:** Free
