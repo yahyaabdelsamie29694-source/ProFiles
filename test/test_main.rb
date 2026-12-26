@@ -14,6 +14,7 @@ module UI
     def initialize = @items = {}
     def add_submenu(_n) = self
     def add_item(n, &b) = @items[n] = b
+    def add_separator = nil
   end
   MENU = Menu.new
   class << self
@@ -28,6 +29,8 @@ module Sketchup
   Model = Struct.new(:selection, :active_entities, :path)
   class << self
     attr_accessor :active_model
+    def read_default(_s, _k, d = nil) = d
+    def write_default(*) = true
   end
 end
 module YahyaA; module ProFiles; VERSION = '0.0.test'; end; end # set by the loader in SketchUp
@@ -44,13 +47,13 @@ class TestMain < Minitest::Test
     Sketchup.active_model = Sketchup::Model.new([], [cab], '')
     Dir.mktmpdir do |d|
       UI.dir = d
-      UI::MENU.items.fetch('Export drilling - Rastex 15 (MPR)...').call
-      files = Dir.children(d).sort
-      assert_equal ['Bottom_564x560x18.mpr', 'NOTES.txt', 'Shelf_564x540x18.mpr', 'Side_720x560x18.mpr',
-                    'Side_720x560x18_2.mpr', 'Top_564x560x18.mpr'], files
-      assert_match(/5 MPR files saved \(36 holes\)/, UI.said)
-      assert_includes File.read(File.join(d, 'NOTES.txt')), 'Nothing left out.'
-      assert_includes File.binread(File.join(d, 'Bottom_564x560x18.mpr')), %(XA="34"\r\nYA="69"\r\nDU="15"\r\nTI="15")
+      UI::MENU.items.fetch('Export production files...').call
+      assert_equal ['DXF', 'GCODE', 'MPR', 'NOTES.txt', 'ProFiles - cut list.csv', 'ProFiles - cut list.xlsx',
+                    'ProFiles - labels.html'], Dir.children(d).sort
+      assert_equal ['Bottom_564x560x18.mpr', 'Shelf_564x540x18.mpr', 'Side_720x560x18.mpr',
+                    'Side_720x560x18_2.mpr', 'Top_564x560x18.mpr'], Dir.children(File.join(d, 'MPR')).sort
+      assert_match(/5 programs, 36 holes/, UI.said)
+      assert_includes File.binread(File.join(d, 'MPR', 'Bottom_564x560x18.mpr')), %(XA="34"\r\nYA="69"\r\nDU="15"\r\nTI="15")
     end
   end
 end

@@ -4,14 +4,30 @@
 
 > ⚠️ **Beta.** Always verify the first piece on your machine before production.
 
-## What it does (v0.2.0)
+## What it does (v0.3.0)
+
+**Extensions → ProFiles → Export production files…** → pick a folder, you get:
+
+| File | What |
+|---|---|
+| `<model> - cut list.xlsx` | sheets **Cut list** (part, L × W × T, qty, material, edge band), **Edge band** (net metres per material), **Hardware** (cams, bolts, sockets, hinges, plates) |
+| `<model> - cut list.csv` | the same cut list for any program |
+| `MPR/*.mpr` | woodWOP (HOMAG) program per board, `_B` when both faces are drilled |
+| `DXF/*.dxf` | the same drilling as a 2D DXF for any CAM (layers below) |
+| `GCODE/*.nc` | vertical holes for a 3-axis router (G81) — set your tools first |
+| `<model> - labels.html` | one label per board (size, material, edge band, program) — open and print |
+| `NOTES.txt` | everything that was NOT drilled, and why |
 
 | Feature | Status |
 |---|---|
-| Cut list (CSV): part, L × W × T, qty, material, edge band | ✅ v0.1.0 |
-| Rastex 15 drilling, 18 mm boards → woodWOP MPR (one per board) | ✅ v0.2.0 |
-| Minifix 15 drilling | ⏳ waiting for confirmed values |
-| G-code | ⏳ next |
+| Cut list, edge band, hardware (Excel + CSV) | ✅ |
+| Rastex 15 drilling, 18 mm boards | ✅ |
+| Concealed hinges (doors marked left / right, overlay doors) | ✅ |
+| woodWOP MPR · DXF · G-code · labels | ✅ |
+| Minifix 15 | ⏳ waiting for a confirmed depth for 18 mm |
+| Shelf pins, drawer runners | ⏳ waiting for the rule / the runner catalogue |
+| SCM Maestro (.pgmx), Biesse (.bpp / .cix) | ⏳ needs a real program file from each machine |
+| Other thicknesses (16, 19, 25 …) | ⏳ |
 
 ### Rastex 15 — 18 mm boards
 
@@ -27,7 +43,26 @@ Found automatically wherever the end or edge of one board sits on the face of an
 - Cams go on the inside face (towards the other board's middle).
 - Sources: cam Ø15 and 34 from the end — Hettich drilling drawing 13957; depth 15 (Hettich: 13.4), bolt, socket and rows — the author's factory practice.
 - One program per board (`<name>_<L>x<W>x<T>.mpr`), `_B` only if both faces are drilled; the board is turned so its cams are on face A. Identical boards share one program. X = length, Y = width, never a mirror image. `ZA` = height above face B.
-- No tool list is written: woodWOP picks the drills. `NOTES.txt` lists every joint that was not drilled.
+- No tool list is written: woodWOP picks the drills.
+
+### Hinges
+
+Select a door → right-click **ProFiles → Door: hinges left / right** (as you stand in front of it). The side panel right behind its hinge edge is found by itself.
+
+| Hole | Where | Size |
+|---|---|---|
+| Cup | back of the door, centre 21.5 from the hinge edge, 100 from the top and bottom, at most 700 apart | Ø35 × 13 |
+| Mounting plate | inside face of the side, 37 from its front edge, 2 holes 32 apart around the cup's height | Ø5 × 13 |
+
+Source: the author's factory practice (Blum-style 110°). Check the cup distance against your own hinge and overlay.
+
+### DXF layers
+
+`OUTLINE` · `DRILL_V_D<Ø>_T<depth>` (circles) · `DRILL_H_<XP|XM|YP|YM>_D<Ø>_T<depth>_Z<height>` (a line from the edge, as long as the depth). X = length, Y = width, as the MPR.
+
+### G-code
+
+**Extensions → ProFiles → G-code settings…**: tools by diameter (`35=4, 15=1, 8=2, 5=3`), safe Z, R plane, feed, rpm, tool change. X0 Y0 = the board's corner as in its MPR, Z0 = the TOP of the board. Vertical holes only (G81). **Dry run first.** `NOTES.txt` lists every joint that was not drilled.
 - Boards must stand square to the axes (rotated boards are listed in `NOTES.txt`, not drilled).
 
 Rastex is a trademark of Hettich; Minifix is a trademark of Häfele. ProFiles is not affiliated
@@ -45,7 +80,7 @@ with either; it only drills holes compatible with those connectors.
 ## Use
 
 - **Extensions → ProFiles → Export cut list (CSV)…** — the selected boards, or the whole model if nothing is selected. Identical boards are counted together.
-- **Extensions → ProFiles → Export drilling - Rastex 15 (MPR)…** — pick a folder.
+- **Extensions → ProFiles → Export production files…** — pick a folder (everything above).
 - **Right-click a board → ProFiles: Edge band…** — type the banded sides: `L1 L2 W1 W2` (one Undo step).
 
 ## Install
@@ -69,5 +104,5 @@ Code: `src/ya_profiles.rb` (loader) and `src/ya_profiles/` — `cutlist.rb`, `jo
 
 ## بالعربي
 
-إضافة مجانية لـ SketchUp: ترسم الدولاب ← تطلّع قايمة التقطيع + تخريم الراستكس 15 (لوح 18) في ملفات MPR. المينفكس و G-code في النسخ الجاية.
+إضافة مجانية لـ SketchUp: ترسم الدولاب ← تطلّع قايمة التقطيع (Excel) والشريط والإكسسوار، وتخريم الراستكس 15 والمفصلات في ملفات MPR و DXF و G-code، والـ labels.
 كل لوح لازم يكون Group أو Component لوحده. المقاسات بالمليمتر. جرّب أول قطعة على الماكينة دايمًا.

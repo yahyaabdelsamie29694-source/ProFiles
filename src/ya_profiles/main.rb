@@ -1,11 +1,12 @@
 require 'sketchup.rb'
-require_relative 'cutlist'
+require 'fileutils'
 require_relative 'collect'
-require_relative 'joints'
-require_relative 'mpr'
+require_relative 'package'
 
 module YahyaA
   module ProFiles
+    PREFS = 'YahyaA_ProFiles'.freeze
+
     module_function
 
     def scope_entities(model)
@@ -13,86 +14,109 @@ module YahyaA
       sel.empty? ? model.active_entities : sel
     end
 
+    def boards_or_warn(model)
+      boards = Collect.boards(scope_entities(model))
+      UI.messagebox('No boards found. Make every board a Group or Component.') if boards.empty?
+      boards
+    end
+
+    def title_of(model)
+      t = File.basename(model.path.to_s, '.skp')
+      t.empty? ? 'ProFiles' : t
+    end
+
     def export_cut_list
       model = Sketchup.active_model
-      boards = Collect.boards(scope_entities(model))
-      if boards.empty?
-        UI.messagebox('No boards found. Make every board a Group or Component.')
-        return
-      end
+      boards = boards_or_warn(model)
+      return if boards.empty?
       rows = CutList.rows(boards)
-      name = File.basename(model.path.to_s, '.skp')
-      name = 'cut list' if name.empty?
-      path = UI.savepanel('Save cut list', '', "#{name} - cut list.csv")
+      path = UI.savepanel('Save cut list', '', "#{title_of(model)} - cut list.csv")
       return unless path
       File.write(path, CutList.to_csv(rows))
       UI.messagebox("Cut list saved: #{rows.size} lines, #{boards.size} boards.\n" \
                     "L = longest side (grain assumed along L) - check before cutting.")
     end
 
-    def file_safe(s)
-      s.to_s.gsub(/[^0-9A-Za-z_\-]+/, '_').gsub(/_+/, '_').sub(/\A_/, '').sub(/_\z/, '')
+    def gcode_settings
+      {
+        tools: Gcode.parse_tools(Sketchup.read_default(PREFS, 'tools', '')),
+        safe_z: Sketchup.read_default(PREFS, 'safe_z', 20.0).to_f,
+        r_plane: Sketchup.read_default(PREFS, 'r_plane', 5.0).to_f,
+        feed: Sketchup.read_default(PREFS, 'feed', 1500).to_i,
+        rpm: Sketchup.read_default(PREFS, 'rpm', 6000).to_i,
+        tool_change: Sketchup.read_default(PREFS, 'tool_change', 'Yes') == 'Yes'
+      }
     end
 
-    # Rastex 15 drilling -> one MPR per board (+ _B when face B is drilled),
-    # identical boards share one program; NOTES.txt lists what was not drilled.
-    def export_drilling
+    def edit_gcode_settings
+      s = gcode_settings
+      prompts = ['Tools: diameter=tool no. (e.g. 35=4, 15=1, 8=2, 5=3)', 'Safe Z (mm)', 'R plane above the board (mm)',
+                 'Feed (mm/min)', 'Spindle (rpm)', 'Tool change (T M6)']
+      tools = s[:tools].map { |d, t| "#{Mpr.fmt(d)}=#{t}" }.join(', ')
+      res = UI.inputbox(prompts, [tools, s[:safe_z], s[:r_plane], s[:feed], s[:rpm], s[:tool_change] ? 'Yes' : 'No'],
+                        ['', '', '', '', '', 'Yes|No'], 'ProFiles - G-code settings (your machine)')
+      return false unless res
+      %w[tools safe_z r_plane feed rpm tool_change].each_with_index { |k, i| Sketchup.write_default(PREFS, k, res[i].to_s) }
+      true
+    end
+
+    # Everything in one folder: cut list (xlsx + csv), MPR, DXF, G-code, labels, NOTES.
+    def export_production_files
       model = Sketchup.active_model
-      all = Collect.boards(scope_entities(model))
-      return UI.messagebox('No boards found. Make every board a Group or Component.') if all.empty?
-      square, skew = all.partition { |b| b[:square] }
-      holes, notes = Joints.holes(square)
-      skew.each { |b| notes << "#{b[:name]}: not square to the axes - not drilled" }
-      dir = UI.select_directory(title: 'Folder for the MPR files')
+      boards = boards_or_warn(model)
+      return if boards.empty?
+      dir = UI.select_directory(title: 'Folder for the production files')
       return unless dir
-      files = {}
-      square.each do |b|
-        own = holes.select { |h| h[:board] == b[:id] }
-        next if own.empty?
-        s = CutList.lwt(b[:dims_mm])
-        base = file_safe("#{b[:name].to_s.strip.empty? ? 'Part' : b[:name]}_#{CutList.fmt(s[:l])}x#{CutList.fmt(s[:w])}x#{CutList.fmt(s[:t])}")
-        prog = Mpr.programs(b, own, name: base, material: b[:material])
-        name = base
-        n = 1
-        while files.key?("#{name}.mpr") && files["#{name}.mpr"] != prog['A']
-          n += 1
-          name = "#{base}_#{n}"
-        end
-        files["#{name}.mpr"] = prog['A']
-        files["#{name}_B.mpr"] = prog['B'] if prog['B']
+      res = Package.build(boards, title: title_of(model), gcode: gcode_settings)
+      res[:files].each do |rel, txt|
+        path = File.join(dir, rel)
+        FileUtils.mkdir_p(File.dirname(path))
+        File.binwrite(path, txt)
       end
-      files.each { |f, txt| File.binwrite(File.join(dir, f), txt) }
-      File.write(File.join(dir, 'NOTES.txt'),
-                 (["ProFiles #{VERSION} - #{Joints::RASTEX_18[:name]}",
-                   'Cam 15 x 15 at 34 from the end, bolt 8 x 34 mid-thickness, socket 8 x 14.5, rows 69 from the edges, max 500 apart.',
-                   'VERIFY THE FIRST PIECE ON YOUR MACHINE. Tools are chosen by woodWOP (no tool list written).', ''] +
-                  (notes.empty? ? ['Nothing left out.'] : notes)).join("\r\n") + "\r\n")
-      UI.messagebox("#{files.size} MPR files saved (#{holes.size} holes).\n" \
-                    "#{notes.size} note(s) - see NOTES.txt.\nVerify the first piece on your machine.")
+      UI.messagebox("#{res[:files].size} files saved: #{res[:programs]} programs, #{res[:holes]} holes.\n" \
+                    "#{res[:notes].size} note(s) - see NOTES.txt.\nVerify the first piece on your machine.")
     end
 
-    # Right-click a board -> "ProFiles: Edge band..." (one Undo step).
-    def set_edge_band
+    def selected
+      Sketchup.active_model.selection.to_a.select { |e| Collect.container?(e) }
+    end
+
+    # One Undo step for every change to the model.
+    def tag(key, value, op)
+      items = selected
+      return UI.messagebox('Select one or more boards first.') if items.empty?
       model = Sketchup.active_model
-      items = model.selection.to_a.select { |e| Collect.container?(e) }
+      model.start_operation("ProFiles: #{op}", true)
+      items.each { |e| e.set_attribute(Collect::DICT, key, value) }
+      model.commit_operation
+    end
+
+    def set_edge_band
+      items = selected
       return UI.messagebox('Select one or more boards first.') if items.empty?
       cur = items.first.get_attribute(Collect::DICT, 'edges', '')
       res = UI.inputbox(['Edge band sides (L1 L2 W1 W2)'], [cur], 'ProFiles - Edge band')
-      return unless res
-      edges = CutList.clean_edges(res[0])
-      model.start_operation('ProFiles: Edge band', true)
-      items.each { |e| e.set_attribute(Collect::DICT, 'edges', edges) }
-      model.commit_operation
+      tag('edges', CutList.clean_edges(res[0]), 'Edge band') if res
     end
 
     unless file_loaded?(__FILE__)
       menu = UI.menu('Extensions').add_submenu('ProFiles')
+      menu.add_item('Export production files...') { export_production_files }
       menu.add_item('Export cut list (CSV)...') { export_cut_list }
-      menu.add_item('Export drilling - Rastex 15 (MPR)...') { export_drilling }
+      menu.add_separator if menu.respond_to?(:add_separator)
       menu.add_item('Edge band for selected boards...') { set_edge_band }
+      menu.add_item('Door: hinges on the left') { tag('hinge', 'left', 'Hinges left') }
+      menu.add_item('Door: hinges on the right') { tag('hinge', 'right', 'Hinges right') }
+      menu.add_item('Door: no hinges') { tag('hinge', '', 'No hinges') }
+      menu.add_separator if menu.respond_to?(:add_separator)
+      menu.add_item('G-code settings...') { edit_gcode_settings }
       UI.add_context_menu_handler do |ctx|
         if Sketchup.active_model.selection.any? { |e| Collect.container?(e) }
-          ctx.add_item('ProFiles: Edge band...') { set_edge_band }
+          sub = ctx.add_submenu('ProFiles')
+          sub.add_item('Edge band...') { set_edge_band }
+          sub.add_item('Door: hinges left') { tag('hinge', 'left', 'Hinges left') }
+          sub.add_item('Door: hinges right') { tag('hinge', 'right', 'Hinges right') }
+          sub.add_item('Door: no hinges') { tag('hinge', '', 'No hinges') }
         end
       end
       file_loaded(__FILE__)

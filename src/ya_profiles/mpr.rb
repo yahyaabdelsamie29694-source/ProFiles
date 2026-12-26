@@ -112,23 +112,30 @@ module YahyaA
         (head.split("\n") + [''] + lines + ['!']).join("\r\n") + "\r\n"
       end
 
-      # => { 'A' => text, 'B' => text or nil }
-      def programs(b, holes, name: b[:name], material: '')
+      # Program operations, ready for any writer:
+      # { f:, a: vertical on face A, b: vertical on face B (Y mirrored), h: horizontal }
+      def ops(b, holes)
         f, hs = local_holes(b, holes)
-        a_ops = []
-        b_ops = []
-        ori = 0
+        out = { f: f, a: [], b: [], h: [] }
         hs.sort_by { |h| [h[:i] == 2 ? 0 : 1, h[:x].round(1), h[:y].round(1)] }.each do |h|
-          ori += 1
           if h[:i] == 2
-            if h[:d] < 0 then a_ops.concat(vert(h[:x], h[:y], h, ori))
-            else b_ops.concat(vert(h[:x], f[:w] - h[:y], h, ori)) # face B: Y mirrored
+            if h[:d] < 0 then out[:a] << h
+            else out[:b] << h.merge(y: f[:w] - h[:y])
             end
           else
-            a_ops.concat(horiz(h, ori))
+            out[:h] << h.merge(bm: SIDE.fetch([h[:i], h[:d]])[0])
           end
         end
-        { 'A' => text(name, material, f, a_ops), 'B' => (b_ops.empty? ? nil : text("#{name}_B", material, f, b_ops)) }
+        out
+      end
+
+      # => { 'A' => text, 'B' => text or nil }
+      def programs(b, holes, name: b[:name], material: '')
+        o = ops(b, holes)
+        ori = 0
+        a_ops = o[:a].flat_map { |h| vert(h[:x], h[:y], h, ori += 1) } + o[:h].flat_map { |h| horiz(h, ori += 1) }
+        b_ops = o[:b].flat_map { |h| vert(h[:x], h[:y], h, ori += 1) }
+        { 'A' => text(name, material, o[:f], a_ops), 'B' => (b_ops.empty? ? nil : text("#{name}_B", material, o[:f], b_ops)) }
       end
     end
   end
