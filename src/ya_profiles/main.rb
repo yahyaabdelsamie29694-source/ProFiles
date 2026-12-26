@@ -37,6 +37,16 @@ module YahyaA
                     "L = longest side (grain assumed along L) - check before cutting.")
     end
 
+    def connector
+      c = Sketchup.read_default(PREFS, 'connector', 'Rastex 15').to_s
+      Joints::RULES.key?(c) ? c : 'Rastex 15'
+    end
+
+    def set_connector(c)
+      Sketchup.write_default(PREFS, 'connector', c)
+      UI.messagebox("Connector: #{c}")
+    end
+
     def gcode_settings
       {
         tools: Gcode.parse_tools(Sketchup.read_default(PREFS, 'tools', '')),
@@ -67,7 +77,7 @@ module YahyaA
       return if boards.empty?
       dir = UI.select_directory(title: 'Folder for the production files')
       return unless dir
-      res = Package.build(boards, title: title_of(model), gcode: gcode_settings)
+      res = Package.build(boards, title: title_of(model), gcode: gcode_settings, connector: connector)
       res[:files].each do |rel, txt|
         path = File.join(dir, rel)
         FileUtils.mkdir_p(File.dirname(path))
@@ -113,6 +123,8 @@ module YahyaA
       menu.add_item('Drawer: box side (runner holes)') { tag('drawer', 'side', 'Drawer box side') }
       menu.add_item('Drawer: not a box side') { tag('drawer', '', 'Not a drawer box side') }
       menu.add_separator if menu.respond_to?(:add_separator)
+      menu.add_item('Connector: Rastex 15') { set_connector('Rastex 15') }
+      menu.add_item('Connector: Minifix 15') { set_connector('Minifix 15') }
       menu.add_item('G-code settings...') { edit_gcode_settings }
       UI.add_context_menu_handler do |ctx|
         if Sketchup.active_model.selection.any? { |e| Collect.container?(e) }

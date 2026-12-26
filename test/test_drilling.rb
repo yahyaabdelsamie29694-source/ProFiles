@@ -113,3 +113,26 @@ class TestDrilling < Minitest::Test
     assert_includes prog['B'], %(XA="200"\r\nYA="250"\r\nDU="5") # face B: Y mirrored
   end
 end
+
+class TestMinifix < Minitest::Test
+  def test_minifix_18_and_19
+    hs, notes = J.holes(CAB, J::MINIFIX_15)
+    assert_empty notes
+    cams = hs.select { |h| h[:what] == 'cam' }
+    assert_equal 12, cams.size
+    assert(cams.all? { |h| h[:depth] == 13.5 && h[:dia] == 15 })
+    assert_equal [52.0, 69.0, 18.0], cams.select { |h| h[:board] == 'Bottom' }.min_by { |h| [h[:point][0], h[:point][1]] }[:point]
+    c19 = [box('S', [0, 0, 0], [19, 500, 700]), box('B', [19, 0, 0], [519, 500, 19])]
+    h19, = J.holes(c19, J::MINIFIX_15)
+    assert(h19.select { |h| h[:what] == 'cam' }.all? { |h| h[:depth] == 14.0 })
+    assert(h19.select { |h| h[:what] == 'bolt' }.all? { |h| h[:point][2] == 9.5 }) # dim. A = 9.5
+    _, n16 = J.holes([box('S', [0, 0, 0], [16, 500, 700]), box('B', [16, 0, 0], [516, 500, 16])], J::MINIFIX_15)
+    assert_match(/no Minifix 15 rule for this thickness/, n16.first)
+  end
+
+  def test_rastex_unchanged
+    assert_equal 15.0, J.cam_depth(J::RASTEX_18, 18.0)
+    assert_equal 15.0, J.cam_depth(J::RASTEX_18, 19.0)
+    assert_nil J.cam_depth(J::RASTEX_18, 16.0)
+  end
+end

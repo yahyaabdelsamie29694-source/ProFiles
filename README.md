@@ -4,7 +4,7 @@
 
 > ⚠️ **Beta.** Always verify the first piece on your machine before production.
 
-## What it does (v0.5.0)
+## What it does (v0.6.0)
 
 **Extensions → ProFiles → Export production files…** → pick a folder, you get:
 
@@ -24,7 +24,7 @@
 | Rastex 15 drilling, 18 mm boards | ✅ |
 | Concealed hinges (doors marked left / right, overlay doors) | ✅ |
 | woodWOP MPR · DXF · G-code · labels | ✅ |
-| Minifix 15 | ⏳ waiting for a confirmed depth for 18 mm |
+| Minifix 15, 18 and 19 mm boards (choose it in the menu) | ✅ v0.6.0 |
 | Loose shelves on pins (shelves marked loose) | ✅ v0.4.0 |
 | Drawer runners — one runner type (box sides marked) | ✅ v0.5.0 |
 | Other thicknesses (16, 19, 25 …) | ⏳ |
@@ -44,6 +44,17 @@ Found automatically wherever the end or edge of one board sits on the face of an
 - Sources: cam Ø15 and 34 from the end — Hettich drilling drawing 13957; depth 15 (Hettich: 13.4), bolt, socket and rows — the author's factory practice.
 - One program per board (`<name>_<L>x<W>x<T>.mpr`), `_B` only if both faces are drilled; the board is turned so its cams are on face A. Identical boards share one program. X = length, Y = width, never a mirror image. `ZA` = height above face B.
 - No tool list is written: woodWOP picks the drills.
+
+### Minifix 15 — 18 / 19 mm boards
+
+**Extensions → ProFiles → Connector: Minifix 15** (or back to **Rastex 15**). Same joints, same rows, same bolt and socket; only the housing changes:
+
+| Board | Housing | Centre from the face (A) | From the end (B) |
+|---|---|---|---|
+| 18 mm | Ø15 × 13.5 | 9 | 34 |
+| 19 mm | Ø15 × 14.0 | 9.5 | 34 |
+
+Source: Häfele UK catalogue (Minifix 15 housing without rim, 262.26.034 / .035); bolt Ø8 × 34, socket Ø8 × 14.5, rows 69, ≤ 500 apart = the author's factory practice. Other thicknesses: listed in NOTES.txt, not drilled.
 
 ### Hinges
 

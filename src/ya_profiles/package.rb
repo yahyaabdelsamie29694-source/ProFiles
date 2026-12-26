@@ -49,12 +49,13 @@ module YahyaA
       end
 
       # boards: Hashes from Collect (id, name, dims_mm, material, edges, min, max, square, hinge)
-      def build(boards, title: 'cut list', gcode: Gcode::DEFAULTS)
+      def build(boards, title: 'cut list', gcode: Gcode::DEFAULTS, connector: 'Rastex 15')
+        rule = Joints::RULES.fetch(connector)
         files = {}
         notes = []
         square, skew = boards.partition { |b| b[:square] != false }
         skew.each { |b| notes << "#{b[:name]}: not square to the axes - not drilled" }
-        jh, jn = Joints.holes(square)
+        jh, jn = Joints.holes(square, rule)
         hh, hn = Hinges.holes(square)
         sh, sn = Shelves.holes(square)
         dh, dn = Drawers.holes(square)
@@ -71,7 +72,7 @@ module YahyaA
           ['Edge band', [['Material', 'Net length (m)', 'Note']] +
                         band.map { |m, v| [m, (v * 100).round / 100.0, 'net - add your trim allowance'] }],
           ['Hardware', [['Item', 'Qty']] +
-                       [['Rastex 15 cam', count.('cam')], ['Bolt (Rastex)', count.('bolt')], ['Nylon socket', count.('socket')],
+                       [["#{rule[:short]} housing", count.('cam')], ["Bolt (#{rule[:short]})", count.('bolt')], ['Nylon socket', count.('socket')],
                         ['Concealed hinge', count.('hinge cup')], ['Mounting plate', count.('hinge plate') / 2],
                         ['Shelf support', count.('shelf support')], ['Drawer runner (pair)', count.('runner') / (2 * Drawers::RULE[:from_front].size)]]
                          .reject { |_, q| q.zero? }]
@@ -119,7 +120,7 @@ module YahyaA
         files['NOTES.txt'] = ([
           "ProFiles #{defined?(VERSION) ? VERSION : ''} - #{title}",
           'VERIFY THE FIRST PIECE ON YOUR MACHINE.',
-          'Rastex 15 (18 mm): cam 15 x 15 at 34 from the end, bolt 8 x 34 mid-thickness, socket 8 x 14.5, rows 69, max 500 apart.',
+          connector == 'Minifix 15' ? 'Minifix 15 (18 / 19 mm): housing 15 x 13.5 / 14.0 at 34 from the end (Hafele), bolt 8 x 34 mid-thickness, socket 8 x 14.5, rows 69, max 500 apart.' : 'Rastex 15 (18 mm): cam 15 x 15 at 34 from the end, bolt 8 x 34 mid-thickness, socket 8 x 14.5, rows 69, max 500 apart.',
           'Hinges (doors marked left / right, overlay only): cup 35 x 13 at 21.5 from the edge, 100 from the ends, max 700 apart;',
           '  plate 2 x 5 x 13, 37 from the side front edge, 32 apart. Check against your hinge catalogue.',
           'Loose shelves (marked): 15 x 14 in the underside, 7 from each end, rows 69 (36 under 174 deep); pins 5 x 12 in the sides at mid-thickness.',
