@@ -1,7 +1,7 @@
 # Pure Ruby: loose shelves (marked "loose") - support holes in the shelf and pins in the sides.
 # Values = the author's factory practice: in the shelf Ø15 × 14, centre 7 from each end, rows 69 from
 # its front and rear edges (36 when the shelf is narrower than 174); in the side Ø5 × 12 at the shelf's
-# mid-thickness, on the same rows. ASSUMED: the shelf holes go in its UNDERSIDE.
+# mid-thickness, on the same rows. The shelf holes go in its UNDERSIDE (Yaya, Dec 26).
 require_relative 'joints'
 
 module YahyaA

@@ -62,7 +62,7 @@ Select a shelf → right-click **ProFiles → Shelf: loose (on pins)**. It gets 
 
 | Hole | Where | Size |
 |---|---|---|
-| Support | shelf underside (ASSUMED), centre 7 from each end, rows 69 from its front and rear (36 when under 174 deep) | Ø15 × 14 |
+| Support | shelf underside, centre 7 from each end, rows 69 from its front and rear (36 when under 174 deep) | Ø15 × 14 |
 | Pin | inside face of each side, at the shelf's mid-thickness, same rows | Ø5 × 12 |
 
 Source: the author's factory practice.
