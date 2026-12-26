@@ -13,8 +13,8 @@
 | woodWOP MPR files (one per board) | ⏳ next |
 | G-code | ⏳ next |
 
-Rastex and Minifix are trademarks of Häfele. ProFiles is not affiliated with Häfele;
-it only drills holes compatible with those connectors.
+Rastex is a trademark of Hettich; Minifix is a trademark of Häfele. ProFiles is not affiliated
+with either; it only drills holes compatible with those connectors.
 
 ## How to model
 
